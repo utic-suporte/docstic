@@ -123,11 +123,26 @@ A aplicação de funções diretamente sobre colunas utilizadas em filtros pode 
 
 **Não recomendado:**
 
-`SELECT` `     ID, ` `     NOME, ` `     DATA_CADASTRO ` `FROM CLIENTES` `WHERE YEAR(DATA_CADASTRO) = 2026;` 
+```sql
+SELECT
+    ID,
+    NOME,
+    DATA_CADASTRO
+FROM CLIENTES
+WHERE YEAR(DATA_CADASTRO) = 2026;
+```
 
 **Recomendado:**
 
-`SELECT` `     ID, ` `     NOME, ` `     DATA_CADASTRO ` `FROM CLIENTES` `WHERE DATA_CADASTRO >= '20260101'` `   AND DATA_CADASTRO <  '20270101'; ` 
+```sql
+SELECT
+    ID,
+    NOME,
+    DATA_CADASTRO
+FROM CLIENTES
+WHERE DATA_CADASTRO >= '20260101'
+  AND DATA_CADASTRO < '20270101';
+```
 
 A segunda abordagem permite que o SQL Server utilize um intervalo de pesquisa diretamente sobre a coluna, favorecendo o uso de índices adequados.
 
@@ -171,11 +186,25 @@ Considerando que a coluna ID seja do tipo INT:
 
 **Não recomendado:**
 
-`SELECT` `     ID, ` `     NOME, ` `     CPF ` `FROM CLIENTES` `WHERE CONVERT(VARCHAR(20), ID) = '123';` 
+```sql
+SELECT
+    ID,
+    NOME,
+    CPF
+FROM CLIENTES
+WHERE CONVERT(VARCHAR(20), ID) = '123';
+```
 
 **Recomendado:**
 
-`SELECT` `     ID, ` `     NOME, ` `     CPF ` `FROM CLIENTES` `WHERE ID = 123;` 
+```sql
+SELECT
+    ID,
+    NOME,
+    CPF
+FROM CLIENTES
+WHERE ID = 123;
+```
 
 Também devem ser evitadas conversões implícitas que obriguem o SQL Server a converter os valores de uma coluna durante o processamento da consulta.
 
@@ -185,21 +214,48 @@ Sempre que possível, as operações matemáticas devem ser realizadas sobre os 
 
 **Não recomendado:**
 
-`SELECT` `     ID, ` `     VALOR ` `FROM VENDAS` `WHERE VALOR * 2 > 1000;` 
+```sql
+SELECT
+    ID,
+    VALOR
+FROM VENDAS
+WHERE VALOR * 2 > 1000;
+```
 
 **Recomendado:**
 
-`SELECT` `     ID, ` `     VALOR ` `FROM VENDAS` `WHERE VALOR > 500;` 
+```sql
+SELECT
+    ID,
+    VALOR
+FROM VENDAS
+WHERE VALOR > 500;
+```
 
 A reescrita deve preservar a precisão numérica, as regras de arredondamento e os resultados esperados pela aplicação.
 ### **5.4. Evitar ISNULL e COALESCE em condições de pesquisa**
 **Não recomendado:**
 
-`SELECT` `     ID, ` `     NOME, ` `     STATUS ` `FROM CLIENTES` `WHERE ISNULL(STATUS, 0) = 0;` 
+```sql
+SELECT
+    ID,
+    NOME,
+    STATUS
+FROM CLIENTES
+WHERE ISNULL(STATUS, 0) = 0;
+```
 
 **Alternativa:**
 
-`SELECT` `     ID, ` `     NOME, ` `     STATUS ` `FROM CLIENTES` `WHERE STATUS = 0` `    OR STATUS IS NULL; ` 
+```sql
+SELECT
+    ID,
+    NOME,
+    STATUS
+FROM CLIENTES
+WHERE STATUS = 0
+   OR STATUS IS NULL;
+```
 
 A segunda abordagem elimina a necessidade de aplicar uma função diretamente sobre a coluna pesquisada.
 
@@ -209,11 +265,23 @@ A utilização do caractere curinga (%) no início de uma expressão LIKE geralm
 
 **Pesquisa potencialmente onerosa:**
 
-`SELECT` `     ID, ` `     NOME ` `FROM CLIENTES` `WHERE NOME LIKE '%SILVA%';` 
+```sql
+SELECT
+    ID,
+    NOME
+FROM CLIENTES
+WHERE NOME LIKE '%SILVA%';
+```
 
 **Pesquisa mais favorável à utilização de índices:**
 
-`SELECT` `     ID, ` `     NOME ` `FROM CLIENTES` `WHERE NOME LIKE 'SILVA%';` 
+```sql
+SELECT
+    ID,
+    NOME
+FROM CLIENTES
+WHERE NOME LIKE 'SILVA%';
+```
 
 **Atenção:** as duas consultas possuem resultados diferentes.
 
@@ -225,11 +293,25 @@ As colunas utilizadas nos relacionamentos entre tabelas devem possuir tipos de d
 
 **Não recomendado:**
 
-`SELECT` `     A.ID, ` `     B.NOME ` `FROM PEDIDOS A` `INNER JOIN CLIENTES B` `     ON CONVERT(INT, A.IDCLIENTE) = B.ID; ` 
+```sql
+SELECT
+    A.ID,
+    B.NOME
+FROM PEDIDOS A
+INNER JOIN CLIENTES B
+    ON CONVERT(INT, A.IDCLIENTE) = B.ID;
+```
 
 **Recomendado, considerando tipos compatíveis:**
 
-`SELECT` `     A.ID, ` `     B.NOME ` `FROM PEDIDOS A` `INNER JOIN CLIENTES B` `     ON A.IDCLIENTE = B.ID; ` 
+```sql
+SELECT
+    A.ID,
+    B.NOME
+FROM PEDIDOS A
+INNER JOIN CLIENTES B
+    ON A.IDCLIENTE = B.ID;
+```
 
 Quando necessário, deve-se avaliar a adequação dos tipos de dados no modelo da base ou a utilização de colunas computadas indexadas.
 
@@ -239,11 +321,20 @@ Devem ser selecionadas apenas as colunas necessárias para atender à finalidade
 
 **Não recomendado:**
 
-`SELECT *` `FROM CLIENTES;` 
+```sql
+SELECT *
+FROM CLIENTES;
+```
 
 **Recomendado:**
 
-`SELECT` `     ID, ` `     NOME, ` `     CPF ` `FROM CLIENTES;` 
+```sql
+SELECT
+    ID,
+    NOME,
+    CPF
+FROM CLIENTES;
+```
 
 Essa prática pode proporcionar:
 
@@ -261,7 +352,12 @@ A cláusula DISTINCT deve ser utilizada somente quando a eliminação de registr
 
 **Exemplo:**
 
-`SELECT DISTINCT` `     ID, ` `     NOME ` `FROM CLIENTES;` 
+```sql
+SELECT DISTINCT
+    ID,
+    NOME
+FROM CLIENTES;
+```
 
 A eliminação de duplicidades pode exigir operações adicionais de ordenação ou processamento por hash, aumentando o consumo de CPU, memória e, eventualmente, tempdb.
 
@@ -279,7 +375,13 @@ O DISTINCT não deve ser utilizado indiscriminadamente para mascarar problemas n
 ### **5.9. Evitar ORDER BY desnecessário**
 A ordenação dos resultados deve ser realizada somente quando necessária.
 
-`SELECT` `     ID, ` `     NOME ` `FROM CLIENTES` `ORDER BY NOME;` 
+```sql
+SELECT
+    ID,
+    NOME
+FROM CLIENTES
+ORDER BY NOME;
+```
 
 Quando não houver um índice ou uma estratégia de acesso que forneça a ordenação necessária, o SQL Server poderá executar uma operação Sort.
 
@@ -289,11 +391,35 @@ A operação UNION elimina registros duplicados, podendo exigir processamento ad
 
 **Quando a eliminação de duplicidades for necessária:**
 
-`SELECT ID, NOME` `FROM CLIENTES_ATIVOS` ```UNION` ```SELECT ID, NOME` `FROM CLIENTES_INATIVOS;` 
+```sql
+SELECT
+    ID,
+    NOME
+FROM CLIENTES_ATIVOS
+
+UNION
+
+SELECT
+    ID,
+    NOME
+FROM CLIENTES_INATIVOS;
+```
 
 **Quando a eliminação de duplicidades não for necessária:**
 
-`SELECT ID, NOME` `FROM CLIENTES_ATIVOS` ```UNION ALL` ```SELECT ID, NOME` `FROM CLIENTES_INATIVOS;` 
+```sql
+SELECT
+    ID,
+    NOME
+FROM CLIENTES_ATIVOS
+
+UNION ALL
+
+SELECT
+    ID,
+    NOME
+FROM CLIENTES_INATIVOS;
+```
 
 A utilização de UNION ALL deve respeitar a regra de negócio da consulta.
 ### **5.11. Utilizar consultas parametrizadas**
@@ -301,7 +427,15 @@ As consultas executadas pelas aplicações devem, preferencialmente, utilizar pa
 
 **Exemplo:**
 
-`DECLARE @IDCLIENTE INT = 123;` ```SELECT` `     ID, ` `     NOME ` `FROM CLIENTES` `WHERE ID = @IDCLIENTE;` 
+```sql
+DECLARE @IDCLIENTE INT = 123;
+
+SELECT
+    ID,
+    NOME
+FROM CLIENTES
+WHERE ID = @IDCLIENTE;
+```
 
 A parametrização adequada contribui para:
 
@@ -319,7 +453,11 @@ Sempre que possível, devem ser utilizadas operações baseadas em conjuntos de 
 
 **Exemplo:**
 
-`UPDATE CLIENTES` `SET STATUS = 1` `WHERE STATUS IS NULL;` 
+```sql
+UPDATE CLIENTES
+SET STATUS = 1
+WHERE STATUS IS NULL;
+```
 
 Operações baseadas em conjuntos geralmente apresentam melhor escalabilidade do que estruturas que processam individualmente cada registro.
 
@@ -327,7 +465,12 @@ Entretanto, operações que alterem grandes volumes de dados devem ser avaliadas
 ### **5.13. Evitar a utilização indiscriminada de NOLOCK**
 A utilização de NOLOCK não deve ser considerada uma solução padrão para problemas de desempenho ou bloqueios.
 
-`SELECT` `     ID, ` `     NOME ` `FROM CLIENTES WITH (NOLOCK);` 
+```sql
+SELECT
+    ID,
+    NOME
+FROM CLIENTES WITH (NOLOCK);
+```
 
 Essa opção pode permitir:
 
@@ -347,11 +490,28 @@ Consultas devem possuir filtros compatíveis com sua finalidade.
 
 **Não recomendado para consultas exploratórias em tabelas de grande volume:**
 
-`SELECT` `     ID, ` `     DATA_EMISSAO, ` `     VALOR ` `FROM MOVIMENTOS;` 
+```sql
+SELECT
+    ID,
+    DATA_EMISSAO,
+    VALOR
+FROM MOVIMENTOS;
+```
 
 **Recomendado para uma consulta exploratória:**
 
-`SELECT TOP (1000)` `     ID, ` `     DATA_EMISSAO, ` `     VALOR ` `FROM MOVIMENTOS` `WHERE DATA_EMISSAO >= '20261201'` `   AND DATA_EMISSAO <  '20270101' ` `ORDER BY DATA_EMISSAO DESC, ID DESC;` 
+```sql
+SELECT TOP (1000)
+    ID,
+    DATA_EMISSAO,
+    VALOR
+FROM MOVIMENTOS
+WHERE DATA_EMISSAO >= '20261201'
+  AND DATA_EMISSAO < '20270101'
+ORDER BY
+    DATA_EMISSAO DESC,
+    ID DESC;
+```
 
 A utilização de TOP limita a quantidade de registros retornados, mas não garante, isoladamente, que o volume de dados processados internamente será pequeno.
 ### **5.15. Utilizar índices adequadamente**
@@ -423,21 +583,27 @@ Antes da disponibilização de consultas críticas em produção, recomenda-se r
 ### **7.1. Análise de leituras e tempo de processamento**
 O SQL Server disponibiliza comandos para avaliar as operações de leitura e o tempo de processamento de uma consulta.
 
-`SET STATISTICS IO ON;` `SET STATISTICS TIME ON;` ```-- Consulta a ser avaliada` ```SELECT num_proces`
 
-`FROM fluig.dbo.TAR_PROCES`
+```sql
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
 
-`WHERE num_proces > 80000;`
+-- Consulta a ser avaliada
+SELECT
+    num_proces
+FROM fluig.dbo.TAR_PROCES
+WHERE num_proces > 80000;
 
-`/*`
+/*
+SELECT
+    num_proces
+FROM fluig.dbo.TAR_PROCES
+WHERE num_proces LIKE '8%';
+*/
 
-`SELECT num_proces`
-
-`FROM fluig.dbo.TAR_PROCES`
-
-`WHERE num_proces like '8%';` `*/`
-
-```SET STATISTICS IO OFF;` `SET STATISTICS TIME OFF;` 
+SET STATISTICS*IO OFF;
+SET STATISTICS TIME OFF;
+```
 
 Os resultados serão apresentados na aba Messages (Mensagens) do SQL Server Management Studio.
 
